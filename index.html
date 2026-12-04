@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Prayers</title>
+<meta name="description" content="A private prayer list that stays on your own phone.">
+<meta name="theme-color" content="#f5f0e8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Prayers">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #f5f0e8;
+    --warm-white: #faf7f2;
+    --parchment: #e8e0d0;
+    --parchment-dark: #d4c8b4;
+    --sage: #8a9e8a;
+    --sage-light: #b5c4b5;
+    --sage-dark: #5a7a5a;
+    --brown: #7a6350;
+    --brown-light: #c4a882;
+    --text: #3a2e24;
+    --text-muted: #8a7060;
+    --gold: #c4a442;
+    --gold-light: #f0e4a8;
+  }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    background-color: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #main-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 560px;
+    padding: env(safe-area-inset-top) 20px calc(80px + env(safe-area-inset-bottom));
+  }
+
+  header {
+    text-align: center;
+    padding: 44px 0 28px;
+  }
+
+  .header-ornament {
+    font-size: 0.65rem;
+    color: var(--sage);
+    letter-spacing: 6px;
+    margin-bottom: 12px;
+    opacity: 0.7;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 2.4rem;
+    letter-spacing: 0.04em;
+  }
+
+  h1 em { font-style: italic; color: var(--brown); }
+
+  .verse {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-top: 10px;
+    line-height: 1.6;
+    max-width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .verse-ref {
+    display: block;
+    font-family: 'Lato', sans-serif;
+    font-style: normal;
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brown-light);
+    margin-top: 5px;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--parchment);
+    margin-bottom: 28px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 12px 8px;
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+  }
+
+  .tab-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 15%; right: 15%;
+    height: 1.5px;
+    background: var(--sage-dark);
+    transform: scaleX(0);
+    transition: transform 0.25s ease;
+  }
+
+  .tab-btn.active { color: var(--text); }
+  .tab-btn.active::after { transform: scaleX(1); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Begin Praying button ── */
+  .pray-now-btn-wrap { margin-bottom: 24px; }
+
+  .btn-pray-now {
+    width: 100%;
+    background: none;
+    border: 1px solid var(--parchment-dark);
+    border-radius: 6px;
+    padding: 13px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    color: var(--brown);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-pray-now:hover {
+    background: var(--warm-white);
+    border-color: var(--sage-light);
+    color: var(--sage-dark);
+  }
+
+  .btn-pray-now .orn { color: var(--sage-light); font-style: normal; font-size: 0.75rem; }
+
+  /* ── Add form ── */
+  .add-form { margin-bottom: 24px; }
+
+  .add-form-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .add-form textarea {
+    flex: 1;
+    background: var(--warm-white);
+    border: 1px solid var(--parchment);
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--text);
+    resize: none;
+    line-height: 1.5;
+    transition: border-color 0.2s;
+    outline: none;
+    min-height: 48px;
+    overflow: hidden;
+  }
+
+  .add-form textarea::placeholder { color: var(--brown-light); font-style: italic; }
+  .add-form textarea:focus { border-color: var(--sage-light); }
+
+  .btn-add {
+    background: var(--sage);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-add:hover { background: var(--sage-dark); }
+
+  .type-toggle {
+    display: flex;
+    margin-top: 9px;
+    background: var(--parchment);
+    border-radius: 4px;
+    padding: 2px;
+    width: fit-content;
+  }
+
+  .toggle-opt {
+    background: none;
+    border: none;
+    padding: 5px 14px;
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.18s;
+  }
+
+  .toggle-opt.active {
+    background: var(--warm-white);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  /* ── Prayer items ── */
+  .prayer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .prayer-item {
+    background: var(--warm-white);
+    border: 1px solid var(--parchment);
+    border-radius: 6px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    animation: slideIn 0.25s ease;
+  }
+
+  .prayer-item.prayed-today { border-left: 3px solid var(--sage-light); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .prayer-text-block { flex: 1; min-width: 0; }
+
+  .prayer-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+
+  .prayer-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+
+  .prayer-date {
+    font-size: 0.67rem;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-family: 'Lato', sans-serif;
+  }
+
+  .type-badge {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-family: 'Lato', sans-serif;
+    background: #e8f0e8;
+    color: var(--sage-dark);
+  }
+
+  .prayed-today-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-family: 'Lato', sans-serif;
+  }
+
+  .item-actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .btn-icon {
+    background: none;
+    border: 1px solid var(--parchment);
+    border-radius: 4px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+
+  .btn-icon:hover { border-color: var(--sage-light); color: var(--sage-dark); }
+  .btn-icon.gold-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-icon.del-btn:hover { border-color: #c48a7a; color: #b06050; }
+
+  /* ── Empty ── */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-icon { font-size: 1.8rem; margin-bottom: 10px; opacity: 0.4; }
+
+  .empty p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    line-height: 1.65;
+  }
+
+  /* ── Prayed For Tab ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+  }
+
+  .section-divider + .section-divider,
+  .pf-section + .section-divider { margin-top: 32px; }
+
+  .divider-label {
+    font-size: 0.64rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .divider-line { flex: 1; height: 1px; background: var(--parchment); }
+
+  .answered-item {
+    background: var(--warm-white);
+    border: 1px solid var(--parchment);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    animation: slideIn 0.25s ease;
+  }
+
+  .previous-item {
+    background: var(--warm-white);
+    border: 1px solid var(--parchment);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    animation: slideIn 0.25s ease;
+  }
+
+  .previous-item .prayer-text { color: var(--text-muted); font-size: 1rem; }
+
+  .answered-badge {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-family: 'Lato', sans-serif;
+  }
+
+  /* ── PRAY NOW FULLSCREEN ── */
+  #pray-mode {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--cream);
+    z-index: 100;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: calc(40px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));
+    text-align: center;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #pray-mode.open { display: flex; }
+  #pray-mode > * { flex-shrink: 0; }
+  /* Centers the prayer card, but lets it scroll on short phones instead of cutting off the top */
+  #pray-mode::before, #pray-mode::after { content: ''; flex: 1 0 0; }
+
+  /* ── Add-to-home-screen nudge ── */
+  .install-nudge {
+    display: none;
+    background: var(--warm-white);
+    border: 1px solid var(--parchment-dark);
+    border-left: 3px solid var(--sage);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    position: relative;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .install-nudge.show { display: block; animation: slideIn 0.25s ease; }
+  .install-nudge strong { font-weight: 400; }
+  .install-nudge p + p { margin-top: 6px; }
+  .install-nudge .nudge-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--brown);
+    margin-bottom: 4px;
+    padding-right: 28px;
+  }
+  .install-nudge .share-glyph {
+    display: inline-block;
+    vertical-align: -2px;
+    width: 14px; height: 16px;
+  }
+  .nudge-close {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: none;
+    border: none;
+    width: 32px; height: 32px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .btn-install {
+    margin-top: 10px;
+    background: var(--sage);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 9px 16px;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .pm-ornament {
+    font-size: 0.65rem;
+    letter-spacing: 6px;
+    color: var(--sage-light);
+    margin-bottom: 18px;
+  }
+
+  .pm-counter {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .pm-card {
+    background: var(--warm-white);
+    border: 1px solid var(--parchment);
+    border-radius: 10px;
+    padding: 32px 28px;
+    max-width: 480px;
+    width: 100%;
+    margin-bottom: 28px;
+    max-height: 55vh;
+    overflow-y: auto;
+    text-align: center;
+  }
+
+  .pm-request-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.45rem;
+    line-height: 1.65;
+    font-style: italic;
+    font-weight: 300;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .pm-type-hint {
+    margin-top: 14px;
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-family: 'Lato', sans-serif;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .pm-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .pm-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .btn-pm {
+    flex: 1;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-pm.primary { background: var(--sage); color: white; }
+  .btn-pm.primary:hover { background: var(--sage-dark); }
+
+  .btn-pm.gold-outline { background: none; border: 1px solid var(--gold); color: var(--gold); }
+  .btn-pm.gold-outline:hover { background: var(--gold-light); }
+
+  .btn-pm.ghost { background: none; border: 1px solid var(--parchment-dark); color: var(--text-muted); }
+  .btn-pm.ghost:hover { border-color: var(--sage-light); color: var(--text); }
+
+  .btn-stop {
+    background: none;
+    border: none;
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    cursor: pointer;
+    margin-top: 20px;
+    padding: 6px 12px;
+    transition: color 0.2s;
+  }
+  .btn-stop:hover { color: var(--text); }
+
+  .pm-done-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+
+  /* ── Liturgical card content ── */
+  .pm-label {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .pm-sublabel {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--brown-light);
+    margin-bottom: 16px;
+    margin-top: -10px;
+  }
+
+  .pm-ref {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brown-light);
+    margin-top: 16px;
+  }
+
+  .pm-liturgy-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+  }
+
+  .pm-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--text);
+    display: block;
+  }
+
+  .pm-spacer {
+    display: block;
+    height: 8px;
+  }
+
+  .pm-paragraphs { gap: 0; }
+
+  .pm-para {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 14px;
+    text-align: left;
+  }
+
+  .pm-para:last-child { margin-bottom: 0; }
+
+  /* ── Closing screen ── */
+  .pm-closing-ornament {
+    font-size: 1.6rem;
+    color: var(--sage-light);
+    margin-bottom: 20px;
+  }
+
+  .pm-closing-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  /* ── Edit Modal ── */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(58, 46, 36, 0.3);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--warm-white);
+    border: 1px solid var(--parchment);
+    border-radius: 10px;
+    padding: 28px 24px 24px;
+    width: 100%;
+    max-width: 480px;
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    color: var(--brown);
+    margin-bottom: 16px;
+    letter-spacing: 0.02em;
+  }
+
+  .modal textarea {
+    width: 100%;
+    background: var(--cream);
+    border: 1px solid var(--parchment);
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--text);
+    resize: none;
+    line-height: 1.55;
+    outline: none;
+    transition: border-color 0.2s;
+    min-height: 80px;
+  }
+
+  .modal textarea:focus { border-color: var(--sage-light); }
+
+  .modal-type-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .modal-type-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-family: 'Lato', sans-serif;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    justify-content: flex-end;
+  }
+
+  .btn-modal {
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .btn-modal.save { background: var(--sage); color: white; }
+  .btn-modal.save:hover { background: var(--sage-dark); }
+  .btn-modal.cancel { background: none; border: 1px solid var(--parchment-dark); color: var(--text-muted); }
+  .btn-modal.cancel:hover { border-color: var(--sage-light); color: var(--text); }
+</style>
+</head>
+<body>
+
+<div id="main-app">
+  <div class="app">
+    <header>
+      <div class="header-ornament">✦ &nbsp; ✦ &nbsp; ✦</div>
+      <h1>My <em>Prayers</em></h1>
+      <p class="verse">"But as for me, I will look to the Lord; I will wait for the God of my salvation; my God will hear me."<span class="verse-ref">Micah 7:7 · ESV</span></p>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="active">Active</button>
+      <button class="tab-btn" data-tab="prayedfor">Prayed For</button>
+    </nav>
+
+    <!-- ACTIVE TAB -->
+    <div class="tab-panel active" id="tab-active">
+
+      <div class="install-nudge" id="install-nudge" role="note">
+        <button class="nudge-close" id="nudge-close" aria-label="Hide this tip">✕</button>
+        <div class="nudge-title">Keep your prayers safe</div>
+        <div id="nudge-body"></div>
+      </div>
+
+      <div class="pray-now-btn-wrap">
+        <button class="btn-pray-now" id="open-pray-mode">
+          <span class="orn">✦</span> Begin Praying <span class="orn">✦</span>
+        </button>
+      </div>
+
+      <div class="add-form">
+        <div class="add-form-row">
+          <textarea id="new-prayer" placeholder="Add a prayer request…" rows="1"></textarea>
+          <button class="btn-add" id="add-btn">+</button>
+        </div>
+        <div class="type-toggle">
+          <button class="toggle-opt active" data-type="onetime">One Time</button>
+          <button class="toggle-opt" data-type="ongoing">Ongoing</button>
+        </div>
+      </div>
+
+      <div class="prayer-list" id="active-list"></div>
+    </div>
+
+    <!-- PRAYED FOR TAB -->
+    <div class="tab-panel" id="tab-prayedfor">
+      <div id="prayedfor-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-backdrop" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">Edit request</div>
+    <textarea id="edit-textarea" rows="3"></textarea>
+    <div class="modal-type-row">
+      <span class="modal-type-label">Type:</span>
+      <div class="type-toggle" id="edit-type-toggle">
+        <button class="toggle-opt active" data-type="onetime">One Time</button>
+        <button class="toggle-opt" data-type="ongoing">Ongoing</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal cancel" id="edit-cancel">Cancel</button>
+      <button class="btn-modal save" id="edit-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRAY NOW FULLSCREEN -->
+<div id="pray-mode">
+  <div class="pm-ornament">✦ &nbsp; ✦ &nbsp; ✦</div>
+  <div class="pm-counter" id="pm-counter"></div>
+  <div class="pm-card" id="pm-card"></div>
+  <div class="pm-actions" id="pm-actions"></div>
+  <button class="btn-stop" id="stop-pray">Stop praying</button>
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────
+  // Every saved key starts with "myPrayers." because other apps on the same
+  // website share this browser storage.
+  const KEYS = {
+    active:   'myPrayers.active.v1',
+    previous: 'myPrayers.previous.v1',
+    answered: 'myPrayers.answered.v1',
+    pending:  'myPrayers.sessionPrayed.v1',  // one-time prayers prayed in an unfinished session
+    nudge:    'myPrayers.installTipHidden.v1'
+  };
+  const OLD_KEYS = { active: 'pl-active', previous: 'pl-previous', answered: 'pl-answered' };
+
+  function load(name) {
+    try {
+      let raw = localStorage.getItem(KEYS[name]);
+      if (raw === null && OLD_KEYS[name]) raw = localStorage.getItem(OLD_KEYS[name]); // earlier version
+      const val = JSON.parse(raw || '[]');
+      return Array.isArray(val) ? val : [];
+    } catch (e) { return []; }
+  }
+
+  let active   = load('active');
+  let previous = load('previous');
+  let answered = load('answered');
+
+  // One-time items prayed this session (moved to previous on close).
+  // Also saved, so they still move if the app is closed mid-session.
+  let sessionPrayed = [];
+
+  let newType   = 'onetime';
+
+  function save() {
+    try {
+      localStorage.setItem(KEYS.active,   JSON.stringify(active));
+      localStorage.setItem(KEYS.previous, JSON.stringify(previous));
+      localStorage.setItem(KEYS.answered, JSON.stringify(answered));
+      localStorage.setItem(KEYS.pending,  JSON.stringify(sessionPrayed));
+      Object.values(OLD_KEYS).forEach(k => localStorage.removeItem(k));
+    } catch (e) {
+      alert('Your prayers could not be saved on this device. If you are in a private browsing window, open the app in a regular window instead.');
+    }
+  }
+
+  function today() {
+    return new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  }
+
+  // Local calendar date like "2026-12-04", used to tell whether something was prayed today.
+  function dayKey(d = new Date()) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function isPrayedToday(p) {
+    return p.lastPrayedOn === dayKey();
+  }
+
+  function markPrayedNow(p) {
+    p.lastPrayedOn = dayKey();
+    delete p.prayedToday; // old field that never reset
+  }
+
+  // Earlier versions saved "prayedToday: true" with no date, so it never cleared.
+  // We can't know which day that was, so it starts fresh.
+  [active, previous, answered].forEach(list => list.forEach(p => { delete p.prayedToday; }));
+
+  // Finish a prayer session that was interrupted (app closed before Amen or Stop).
+  (function finishInterruptedSession() {
+    let pending = [];
+    try { pending = JSON.parse(localStorage.getItem(KEYS.pending) || '[]'); } catch (e) {}
+    if (!Array.isArray(pending)) pending = [];
+    sessionPrayed = pending;
+    commitSession();
+  })();
+
+  // Ask the browser to keep this app's storage instead of clearing it to free space.
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persisted().then(already => { if (!already) navigator.storage.persist(); }).catch(() => {});
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  }
+
+  // ── Tabs ───────────────────────────────────────────────
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'prayedfor') renderPrayedFor();
+    });
+  });
+
+  // ── Type toggle (add form only) ────────────────────────
+  document.querySelectorAll('.type-toggle:not(#edit-type-toggle) .toggle-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.type-toggle:not(#edit-type-toggle) .toggle-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      newType = btn.dataset.type;
+    });
+  });
+
+  // ── Add prayer ─────────────────────────────────────────
+  const textarea = document.getElementById('new-prayer');
+  textarea.addEventListener('input', () => {
+    textarea.style.height = 'auto';
+    textarea.style.height = textarea.scrollHeight + 'px';
+  });
+
+  document.getElementById('add-btn').addEventListener('click', addPrayer);
+  textarea.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addPrayer(); }
+  });
+
+  function addPrayer() {
+    const text = textarea.value.trim();
+    if (!text) return;
+    let id = Date.now();
+    while ([...active, ...previous, ...answered].some(p => p.id === id)) id++;
+    active.push({ id, text, type: newType, date: today(), prayCount: 0 });
+    save();
+    textarea.value = '';
+    textarea.style.height = 'auto';
+    renderActive();
+  }
+
+  // ── Render Active ──────────────────────────────────────
+  function renderActive() {
+    const list = document.getElementById('active-list');
+    if (!active.length) {
+      list.innerHTML = `<div class="empty"><div class="empty-icon">🕊</div><p>Your active requests<br>will appear here.</p></div>`;
+      return;
+    }
+
+    list.innerHTML = active.map(p => {
+      const prayed = isPrayedToday(p);
+      const todayLabel = prayed ? `<span class="prayed-today-label">✓ prayed today</span>` : '';
+      const ongoingBadge = p.type === 'ongoing' ? `<span class="type-badge">Ongoing</span>` : '';
+      const doneBtn = p.type === 'ongoing'
+        ? `<button class="btn-icon" title="Mark finished" onclick="markFinished(${p.id})" style="font-size:0.58rem;letter-spacing:0.02em;padding:0 4px;width:auto;min-width:30px">done</button>`
+        : '';
+      return `
+        <div class="prayer-item${prayed ? ' prayed-today' : ''}" id="item-${p.id}">
+          <div class="prayer-text-block">
+            <div class="prayer-text">${esc(p.text)}</div>
+            <div class="prayer-meta">
+              <span class="prayer-date">Added ${p.date}</span>
+              ${ongoingBadge}
+              ${todayLabel}
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn-icon" title="Edit" onclick="openEdit(${p.id})">✎</button>
+            <button class="btn-icon gold-btn" title="Mark answered" onclick="markAnswered(${p.id})">✦</button>
+            ${doneBtn}
+            <button class="btn-icon del-btn" title="Delete" onclick="deletePrayer(${p.id})">✕</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function deletePrayer(id) {
+    if (!confirm('Delete this prayer request? This can’t be undone.')) return;
+    active = active.filter(p => p.id !== id);
+    sessionPrayed = sessionPrayed.filter(s => s !== id);
+    save(); renderActive();
+  }
+
+  function markAnswered(id) {
+    const idx = active.findIndex(p => p.id === id);
+    if (idx < 0) return;
+    const p = active.splice(idx, 1)[0];
+    p.answeredDate = today();
+    answered.unshift(p);
+    sessionPrayed = sessionPrayed.filter(s => s !== id);
+    save(); renderActive();
+  }
+
+  function markFinished(id) {
+    const idx = active.findIndex(p => p.id === id);
+    if (idx < 0) return;
+    const p = active.splice(idx, 1)[0];
+    p.finishedDate = today();
+    previous.unshift(p);
+    sessionPrayed = sessionPrayed.filter(s => s !== id);
+    save(); renderActive();
+  }
+
+  // ── Render Prayed For ──────────────────────────────────
+  function renderPrayedFor() {
+    const el = document.getElementById('prayedfor-content');
+    let html = '';
+
+    // Answered section
+    html += `<div class="pf-section"><div class="section-divider"><span class="divider-label">Answered Prayer</span><div class="divider-line"></div></div>`;
+    if (!answered.length) {
+      html += `<div class="empty" style="padding:16px 0 24px"><p>Answered prayers<br>will be treasured here.</p></div>`;
+    } else {
+      html += answered.map(p => `
+        <div class="answered-item">
+          <div class="prayer-text" style="font-family:'Cormorant Garamond',serif;font-size:1rem;line-height:1.5">${esc(p.text)}</div>
+          <div class="prayer-meta" style="margin-top:5px;display:flex;gap:8px;flex-wrap:wrap">
+            <span class="prayer-date">Added ${p.date}</span>
+            <span class="answered-badge">✦ Answered ${p.answeredDate}</span>
+          </div>
+        </div>`).join('');
+    }
+    html += `</div>`;
+
+    // Prayed For section — previous (one-time finished) + ongoing items prayed at least once
+    const prayedItems = [
+      ...previous,
+      ...active.filter(p => isPrayedToday(p) || p.prayCount > 0)
+    ];
+
+    html += `<div class="pf-section"><div class="section-divider" style="margin-top:32px"><span class="divider-label">Previously Prayed For</span><div class="divider-line"></div></div>`;
+    if (!prayedItems.length) {
+      html += `<div class="empty" style="padding:16px 0 24px"><p>A record of your prayers<br>will be kept here.</p></div>`;
+    } else {
+      html += prayedItems.map(p => `
+        <div class="previous-item">
+          <div class="prayer-text">${esc(p.text)}</div>
+          <div class="prayer-meta" style="margin-top:5px;display:flex;gap:8px;flex-wrap:wrap">
+            <span class="prayer-date">Added ${p.date}</span>
+            ${p.type === 'ongoing' ? `<span class="type-badge">Ongoing</span>` : ''}
+            ${p.prayCount > 0 ? `<span class="prayer-date">Prayed ${p.prayCount}×</span>` : ''}
+            ${p.finishedDate ? `<span class="prayer-date">Finished ${p.finishedDate}</span>` : ''}
+          </div>
+        </div>`).join('');
+    }
+    html += `</div>`;
+
+    el.innerHTML = html;
+  }
+
+  // ── Pray Now Mode ──────────────────────────────────────
+  document.getElementById('open-pray-mode').addEventListener('click', openPrayMode);
+  document.getElementById('stop-pray').addEventListener('click', stopPrayMode);
+
+  // ── Liturgical content ────────────────────────────────
+
+  const OPENING_SENTENCE = {
+    label: 'Opening Sentence',
+    text: `Let the words of my mouth and the meditation of my heart\nbe always acceptable in your sight,\nO Lord, my rock and my redeemer.`,
+    ref: 'Psalm 19:14'
+  };
+
+  const CONFESSIONS = [
+    {
+      label: 'Confession',
+      lines: [
+        'Most merciful God,',
+        'we confess that we have sinned against you',
+        'in thought, word, and deed,',
+        'by what we have done,',
+        'and by what we have left undone.',
+        'We have not loved you with our whole heart;',
+        'we have not loved our neighbors as ourselves.',
+        'We are truly sorry and we humbly repent.',
+        'For the sake of your Son Jesus Christ,',
+        'have mercy on us and forgive us;',
+        'that we may delight in your will,',
+        'and walk in your ways,',
+        'to the glory of your Name. Amen.'
+      ]
+    },
+    {
+      label: 'Confession',
+      lines: [
+        'Almighty and most merciful Father,',
+        'we have erred and strayed from your ways like lost sheep.',
+        'We have followed too much the devices and desires',
+        'of our own hearts.',
+        'We have offended against your holy laws.',
+        'We have left undone those things which we ought to have done,',
+        'and we have done those things which we ought not to have done;',
+        'and apart from your grace, there is no health in us.',
+        '',
+        'O Lord, have mercy upon us.',
+        'Spare all those who confess their faults.',
+        'Restore all those who are penitent,',
+        'according to your promises declared to all people',
+        'in Christ Jesus our Lord.',
+        '',
+        'And grant, O most merciful Father, for his sake,',
+        'that we may now live a godly, righteous, and sober life,',
+        'to the glory of your holy Name. Amen.'
+      ]
+    }
+  ];
+
+  const CANTICLES = {
+    venite: {
+      label: 'Venite',
+      subtitle: 'Psalm 95:1–7',
+      lines: [
+        'Come, let us sing to the Lord; *',
+        '    let us shout for joy to the Rock of our salvation.',
+        'Let us come before his presence with thanksgiving *',
+        '    and raise a loud shout to him with psalms.',
+        '',
+        'For the Lord is a great God, *',
+        '    and a great King above all gods.',
+        'In his hand are the caverns of the earth, *',
+        '    and the heights of the hills are his also.',
+        'The sea is his, for he made it, *',
+        '    and his hands have molded the dry land.',
+        '',
+        'Come, let us bow down, and bend the knee, *',
+        '    and kneel before the Lord our Maker.',
+        'For he is our God,',
+        'and we are the people of his pasture',
+        '    and the sheep of his hand. *',
+        'Oh, that today you would hearken to his voice!'
+      ]
+    },
+    jubilate: {
+      label: 'Jubilate',
+      subtitle: 'Psalm 100',
+      lines: [
+        'Be joyful in the Lord, all you lands; *',
+        '    serve the Lord with gladness',
+        '    and come before his presence with a song.',
+        '',
+        'Know this: The Lord himself is God; *',
+        '    he himself has made us, and we are his;',
+        '    we are his people and the sheep of his pasture.',
+        '',
+        'Enter his gates with thanksgiving;',
+        'go into his courts with praise; *',
+        '    give thanks to him and call upon his Name.',
+        '',
+        'For the Lord is good;',
+        'his mercy is everlasting; *',
+        '    and his faithfulness endures from age to age.'
+      ]
+    },
+    phosHilaron: {
+      label: 'Phos Hilaron',
+      subtitle: 'O Gracious Light',
+      lines: [
+        'O gracious light,',
+        'pure brightness of the everliving Father in heaven,',
+        'O Jesus Christ, holy and blessed!',
+        '',
+        'Now as we come to the setting of the sun,',
+        'and our eyes behold the vesper light,',
+        'we sing your praises, O God: Father, Son, and Holy Spirit.',
+        '',
+        'You are worthy at all times to be praised by happy voices,',
+        'O Son of God, O Giver of Life,',
+        'and to be glorified through all the worlds.'
+      ]
+    }
+  };
+
+  const COLLECTS = {
+    0: { // Sunday
+      title: 'A Collect for Strength to Await Christ\'s Return',
+      lines: [
+        'O God our King, by the resurrection of your Son Jesus Christ',
+        'on the first day of the week, you conquered sin,',
+        'put death to flight, and gave us the hope of everlasting life:',
+        'Redeem all our days by this victory;',
+        'forgive our sins, banish our fears,',
+        'make us bold to praise you and to do your will;',
+        'and steel us to wait for the consummation of your kingdom',
+        'on the last great Day;',
+        'through Jesus Christ our Lord. Amen.'
+      ]
+    },
+    1: { // Monday
+      title: 'A Collect for the Renewal of Life',
+      lines: [
+        'O God, the King eternal,',
+        'whose light divides the day from the night',
+        'and turns the shadow of death into the morning:',
+        'Drive far from us all wrong desires,',
+        'incline our hearts to keep your law,',
+        'and guide our feet into the way of peace;',
+        'that, having done your will with cheerfulness during the day,',
+        'we may, when night comes, rejoice to give you thanks;',
+        'through Jesus Christ our Lord. Amen.'
+      ]
+    },
+    2: { // Tuesday
+      title: 'A Collect for Peace',
+      lines: [
+        'O God, the author of peace and lover of concord,',
+        'to know you is eternal life',
+        'and to serve you is perfect freedom:',
+        'Defend us, your humble servants,',
+        'in all assaults of our enemies;',
+        'that we, surely trusting in your defense,',
+        'may not fear the power of any adversaries,',
+        'through the might of Jesus Christ our Lord. Amen.'
+      ]
+    },
+    3: { // Wednesday
+      title: 'A Collect for Grace',
+      lines: [
+        'O Lord, our heavenly Father,',
+        'almighty and everlasting God,',
+        'you have brought us safely to the beginning of this day:',
+        'Defend us by your mighty power,',
+        'that we may not fall into sin nor run into any danger;',
+        'and that, guided by your Spirit,',
+        'we may do what is righteous in your sight;',
+        'through Jesus Christ our Lord. Amen.'
+      ]
+    },
+    4: { // Thursday
+      title: 'A Collect for Guidance',
+      lines: [
+        'Heavenly Father,',
+        'in you we live and move and have our being:',
+        'We humbly pray you so to guide and govern us',
+        'by your Holy Spirit,',
+        'that in all the cares and occupations of our life',
+        'we may not forget you,',
+        'but may remember that we are ever walking in your sight;',
+        'through Jesus Christ our Lord. Amen.'
+      ]
+    },
+    5: { // Friday
+      title: 'A Collect for Endurance',
+      lines: [
+        'Almighty God,',
+        'whose most dear Son went not up to joy',
+        'but first he suffered pain,',
+        'and entered not into glory before he was crucified:',
+        'Mercifully grant that we, walking in the way of the Cross,',
+        'may find it none other than the way of life and peace;',
+        'through Jesus Christ your Son our Lord. Amen.'
+      ]
+    },
+    6: { // Saturday
+      title: 'A Collect for Sabbath Rest',
+      lines: [
+        'Almighty God,',
+        'who after the creation of the world',
+        'rested from all your works',
+        'and sanctified a day of rest for all your creatures:',
+        'Grant that we, putting away all earthly anxieties,',
+        'may be duly prepared for the service of your sanctuary,',
+        'and that our rest here upon earth',
+        'may be a preparation for the eternal rest',
+        'promised to your people in heaven;',
+        'through Jesus Christ our Lord. Amen.'
+      ]
+    }
+  };
+
+  const GENERAL_THANKSGIVING = {
+    label: 'General Thanksgiving',
+    paragraphs: [
+      'Accept, O Lord, our thanks and praise for all that you have done for us. We thank you for the splendor of the whole creation, for the beauty of this world, for the wonder of life, and for the mystery of love.',
+      'We thank you for the blessing of family and friends, and for the loving care which surrounds us on every side.',
+      'We thank you for setting us at tasks which demand our best efforts, and for leading us to accomplishments which satisfy and delight us.',
+      'We thank you also for those disappointments and failures that lead us to acknowledge our dependence on you alone.',
+      'Above all, we thank you for your Son Jesus Christ; for the truth of his Word and the example of his life; for his steadfast obedience, by which he overcame temptation; for his dying, through which he overcame death; and for his rising to life again, in which we are raised to the life of your kingdom.',
+      'Grant us the gift of your Spirit, that we may know Christ and make him known; and through him, at all times and in all places, may give thanks to you in all things. Amen.'
+    ]
+  };
+
+  // ── Session state ─────────────────────────────────────
+  // Steps: 'opening' | 'confession' | 'canticle' | 'collect' | 'prayers' | 'thanksgiving' | 'closing'
+  let pmStep = 'opening';
+  let pmPrayQueue = [];
+  let pmPrayIndex = 0;
+
+  function getCanticle() {
+    const now = new Date();
+    const hour = now.getHours() + now.getMinutes() / 60;
+    if (hour >= 15) return CANTICLES.phosHilaron;
+    const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+    return dayOfYear % 2 === 1 ? CANTICLES.venite : CANTICLES.jubilate;
+  }
+
+  function getCollect() {
+    return COLLECTS[new Date().getDay()];
+  }
+
+  function getConfession() {
+    // Alternate by day of year
+    const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+    return CONFESSIONS[dayOfYear % 2];
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function openPrayMode() {
+    pmStep = 'opening';
+    pmPrayQueue = shuffle(active.map(p => p.id));
+    pmPrayIndex = 0;
+    commitSession(); // safety: never leave an older session's prayers pending
+    document.getElementById('stop-pray').style.display = '';
+    document.getElementById('pray-mode').classList.add('open');
+    document.getElementById('pray-mode').scrollTop = 0;
+    renderPmScreen();
+  }
+
+  function stopPrayMode() {
+    commitSession();
+    document.getElementById('pray-mode').classList.remove('open');
+  }
+
+  function commitSession() {
+    if (!sessionPrayed.length) { save(); return; }
+    sessionPrayed.forEach(id => {
+      const idx = active.findIndex(p => p.id === id);
+      if (idx >= 0) {
+        const p = active.splice(idx, 1)[0];
+        p.finishedDate = today();
+        previous.unshift(p);
+      }
+    });
+    sessionPrayed = [];
+    save();
+    renderActive();
+  }
+
+  // ── Render the current screen ─────────────────────────
+  function renderPmScreen() {
+    const counter = document.getElementById('pm-counter');
+    const card    = document.getElementById('pm-card');
+    const actions = document.getElementById('pm-actions');
+
+    counter.textContent = '';
+
+    if (pmStep === 'opening') {
+      card.innerHTML = `
+        <div class="pm-label">${OPENING_SENTENCE.label}</div>
+        <div class="pm-liturgy-text">${OPENING_SENTENCE.text.split('\n').map(l => `<span class="pm-line">${l}</span>`).join('')}</div>
+        <div class="pm-ref">${OPENING_SENTENCE.ref}</div>`;
+      actions.innerHTML = `<div class="pm-row"><button class="btn-pm primary" onclick="pmNext()">Continue →</button></div>`;
+
+    } else if (pmStep === 'confession') {
+      const c = getConfession();
+      card.innerHTML = `
+        <div class="pm-label">${c.label}</div>
+        <div class="pm-liturgy-text">${c.lines.map(l => l === '' ? '<span class="pm-spacer"></span>' : `<span class="pm-line">${l}</span>`).join('')}</div>`;
+      actions.innerHTML = `<div class="pm-row"><button class="btn-pm primary" onclick="pmNext()">Continue →</button></div>`;
+
+    } else if (pmStep === 'canticle') {
+      const c = getCanticle();
+      card.innerHTML = `
+        <div class="pm-label">${c.label}</div>
+        <div class="pm-sublabel">${c.subtitle}</div>
+        <div class="pm-liturgy-text">${c.lines.map(l => l === '' ? '<span class="pm-spacer"></span>' : `<span class="pm-line">${l}</span>`).join('')}</div>`;
+      actions.innerHTML = `<div class="pm-row"><button class="btn-pm primary" onclick="pmNext()">Continue →</button></div>`;
+
+    } else if (pmStep === 'collect') {
+      const c = getCollect();
+      card.innerHTML = `
+        <div class="pm-label">Collect of the Day</div>
+        <div class="pm-sublabel">${c.title}</div>
+        <div class="pm-liturgy-text">${c.lines.map(l => `<span class="pm-line">${l}</span>`).join('')}</div>`;
+      actions.innerHTML = `<div class="pm-row"><button class="btn-pm primary" onclick="pmNext()">Continue →</button></div>`;
+
+    } else if (pmStep === 'prayers') {
+      renderPmPrayerCard();
+      return;
+
+    } else if (pmStep === 'thanksgiving') {
+      card.innerHTML = `
+        <div class="pm-label">${GENERAL_THANKSGIVING.label}</div>
+        <div class="pm-liturgy-text pm-paragraphs">${GENERAL_THANKSGIVING.paragraphs.map(p => `<p class="pm-para">${p}</p>`).join('')}</div>`;
+      actions.innerHTML = `<div class="pm-row"><button class="btn-pm primary" onclick="pmNext()">Continue →</button></div>`;
+
+    } else if (pmStep === 'closing') {
+      card.innerHTML = `
+        <div class="pm-closing-ornament">✦</div>
+        <div class="pm-closing-text">The Lord bless you and keep you;<br>the Lord make his face to shine upon you<br>and be gracious to you;<br>the Lord lift up his countenance upon you<br>and give you peace.</div>
+        <div class="pm-ref">Numbers 6:24–26</div>`;
+      actions.innerHTML = `<div class="pm-row"><button class="btn-pm primary" onclick="stopPrayMode()">Amen. Go in peace.</button></div>`;
+      document.getElementById('stop-pray').style.display = 'none';
+    }
+  }
+
+  const STEP_ORDER = ['opening', 'confession', 'canticle', 'collect', 'prayers', 'thanksgiving', 'closing'];
+
+  function pmNext() {
+    const idx = STEP_ORDER.indexOf(pmStep);
+    pmStep = STEP_ORDER[idx + 1] || 'closing';
+    document.getElementById('stop-pray').style.display = '';
+    renderPmScreen();
+  }
+
+  // ── Personal prayer cards ─────────────────────────────
+  function renderPmPrayerCard() {
+    const counter = document.getElementById('pm-counter');
+    const card    = document.getElementById('pm-card');
+    const actions = document.getElementById('pm-actions');
+
+    // Rebuild queue: filter to ids still in active
+    const validQueue = pmPrayQueue.filter(id => active.find(p => p.id === id));
+
+    if (!validQueue.length || pmPrayIndex >= validQueue.length) {
+      // No more prayers — move to thanksgiving
+      pmStep = 'thanksgiving';
+      renderPmScreen();
+      return;
+    }
+
+    const total = validQueue.length;
+    const id = validQueue[pmPrayIndex];
+    const item = active.find(p => p.id === id);
+    if (!item) { pmPrayIndex++; renderPmPrayerCard(); return; }
+
+    counter.textContent = `Prayer ${pmPrayIndex + 1} of ${total}`;
+
+    card.innerHTML = `
+      <div class="pm-label">Personal Prayers</div>
+      <div class="pm-request-text">${esc(item.text)}</div>
+      <div class="pm-type-hint">${item.type === 'ongoing' ? 'Ongoing request' : 'One-time request'}</div>`;
+
+    if (item.type === 'ongoing') {
+      actions.innerHTML = `
+        <div class="pm-row">
+          <button class="btn-pm primary" onclick="pmPrayedOngoing()">Prayed ✓</button>
+        </div>
+        <div class="pm-row">
+          <button class="btn-pm ghost" onclick="pmFinishedOngoing()">Mark Finished</button>
+          <button class="btn-pm gold-outline" onclick="pmAnsweredOngoing()">Answered ✦</button>
+        </div>
+        <div class="pm-row">
+          <button class="btn-pm ghost" onclick="pmSkipPrayer()">Skip →</button>
+        </div>`;
+    } else {
+      actions.innerHTML = `
+        <div class="pm-row">
+          <button class="btn-pm primary" onclick="pmPrayedOneTime()">Prayed ✓</button>
+          <button class="btn-pm ghost" onclick="pmSkipPrayer()">Skip →</button>
+        </div>`;
+    }
+  }
+
+  function currentValidQueue() {
+    return pmPrayQueue.filter(id => active.find(p => p.id === id));
+  }
+
+  function currentPrayItem() {
+    const q = currentValidQueue();
+    if (pmPrayIndex >= q.length) return null;
+    return active.find(p => p.id === q[pmPrayIndex]) || null;
+  }
+
+  function pmSkipPrayer() {
+    pmPrayIndex++;
+    renderPmPrayerCard();
+  }
+
+  function pmPrayedOneTime() {
+    const item = currentPrayItem();
+    if (!item) return;
+    markPrayedNow(item);
+    if (!sessionPrayed.includes(item.id)) sessionPrayed.push(item.id);
+    save();
+    pmPrayIndex++;
+    renderPmPrayerCard();
+  }
+
+  function pmPrayedOngoing() {
+    const item = currentPrayItem();
+    if (!item) return;
+    markPrayedNow(item);
+    item.prayCount = (item.prayCount || 0) + 1;
+    save();
+    pmPrayIndex++;
+    renderPmPrayerCard();
+  }
+
+  function pmFinishedOngoing() {
+    const item = currentPrayItem();
+    if (!item) return;
+    markFinished(item.id);
+    renderPmPrayerCard();
+  }
+
+  function pmAnsweredOngoing() {
+    const item = currentPrayItem();
+    if (!item) return;
+    markAnswered(item.id);
+    renderPmPrayerCard();
+  }
+
+  // ── Edit Modal ─────────────────────────────────────────
+  let editingId = null;
+
+  function openEdit(id) {
+    const p = active.find(a => a.id === id);
+    if (!p) return;
+    editingId = id;
+    const ta = document.getElementById('edit-textarea');
+    ta.value = p.text;
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 'px';
+    // Set type toggle
+    document.querySelectorAll('#edit-type-toggle .toggle-opt').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.type === p.type);
+    });
+    document.getElementById('edit-modal').classList.add('open');
+    ta.focus();
+  }
+
+  document.getElementById('edit-cancel').addEventListener('click', () => {
+    document.getElementById('edit-modal').classList.remove('open');
+    editingId = null;
+  });
+
+  document.getElementById('edit-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('edit-modal')) {
+      document.getElementById('edit-modal').classList.remove('open');
+      editingId = null;
+    }
+  });
+
+  document.getElementById('edit-save').addEventListener('click', saveEdit);
+
+  document.getElementById('edit-textarea').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(); }
+  });
+
+  document.getElementById('edit-textarea').addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = this.scrollHeight + 'px';
+  });
+
+  document.querySelectorAll('#edit-type-toggle .toggle-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#edit-type-toggle .toggle-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  function saveEdit() {
+    if (!editingId) return;
+    const text = document.getElementById('edit-textarea').value.trim();
+    if (!text) return;
+    const activeType = document.querySelector('#edit-type-toggle .toggle-opt.active').dataset.type;
+    const p = active.find(a => a.id === editingId);
+    if (p) { p.text = text; p.type = activeType; }
+    save();
+    renderActive();
+    document.getElementById('edit-modal').classList.remove('open');
+    editingId = null;
+  }
+
+  // ── Add-to-home-screen nudge ───────────────────────────
+  // Shown only when the app is open in a browser tab, never once it's on the home screen.
+  // On iPhone, Safari clears a website's saved data after about a week unused,
+  // but home screen apps are kept.
+  const SHARE_ICON = `<svg class="share-glyph" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7 1v9M4 4l3-3 3 3"/><path d="M4.5 6.5H2.5v8h9v-8h-2"/></svg>`;
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  let installEvent = null;
+
+  function isInstalled() {
+    return window.matchMedia('(display-mode: standalone)').matches
+        || window.matchMedia('(display-mode: fullscreen)').matches
+        || navigator.standalone === true;
+  }
+
+  function nudgeRecentlyHidden() {
+    try {
+      const hiddenOn = Number(localStorage.getItem(KEYS.nudge) || 0);
+      return Date.now() - hiddenOn < 3 * 86400000; // comes back after 3 days
+    } catch (e) { return false; }
+  }
+
+  function showInstallNudge() {
+    const box = document.getElementById('install-nudge');
+    const body = document.getElementById('nudge-body');
+    if (isInstalled() || nudgeRecentlyHidden()) { box.classList.remove('show'); return; }
+
+    const why = `<p>Your prayers are saved only on this device. Add this app to your home screen so they stay put, even if you go a while without opening it.</p>`;
+    if (installEvent) {
+      body.innerHTML = why + `<button class="btn-install" id="btn-install">Add to Home Screen</button>`;
+      document.getElementById('btn-install').addEventListener('click', async () => {
+        const ev = installEvent; installEvent = null;
+        ev.prompt();
+        try { await ev.userChoice; } catch (e) {}
+        showInstallNudge();
+      });
+    } else if (isIOS) {
+      body.innerHTML = why + `<p>Tap <strong>Share</strong> ${SHARE_ICON} (or <strong>•••</strong> then Share), then <strong>Add to Home Screen</strong>. Open it from your home screen from then on.</p>`;
+    } else if (isAndroid) {
+      body.innerHTML = why + `<p>Tap your browser's menu <strong>⋮</strong>, then <strong>Add to Home screen</strong> or <strong>Install app</strong>. Open it from your home screen from then on.</p>`;
+    } else {
+      box.classList.remove('show'); return; // computers: no nudge
+    }
+    box.classList.add('show');
+  }
+
+  document.getElementById('nudge-close').addEventListener('click', () => {
+    try { localStorage.setItem(KEYS.nudge, String(Date.now())); } catch (e) {}
+    document.getElementById('install-nudge').classList.remove('show');
+  });
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    installEvent = e;
+    showInstallNudge();
+  });
+  window.addEventListener('appinstalled', () => {
+    installEvent = null;
+    document.getElementById('install-nudge').classList.remove('show');
+  });
+
+  // ── Keep "prayed today" honest when the app is reopened on a new day ──
+  // (Home screen apps stay open in the background, so the page may not reload.)
+  let lastRenderDay = dayKey();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (dayKey() !== lastRenderDay) {
+      lastRenderDay = dayKey();
+      renderActive();
+      if (document.getElementById('tab-prayedfor').classList.contains('active')) renderPrayedFor();
+    }
+  });
+
+  // ── Works offline once opened ──────────────────────────
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    });
+  }
+
+  // ── Init ───────────────────────────────────────────────
+  renderActive();
+  showInstallNudge();
+</script>
+</body>
+</html>
