@@ -1,4 +1,4 @@
-# My Prayers
+# Daily Prayer
 
 A simple, private prayer list for your phone.
 

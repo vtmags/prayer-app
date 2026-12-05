@@ -1,10 +1,10 @@
-// My Prayers: lets the app open with no internet connection.
+// Daily Prayer: lets the app open with no internet connection.
 // This only stores the app itself (its page, icons and fonts), never anyone's prayers.
 // Prayers live in the phone's own storage and never leave the device.
 // Scope is this folder only, so other apps on the same website are untouched.
 
 const CACHE_PREFIX = 'my-prayers-';
-const CACHE = CACHE_PREFIX + 'v1';
+const CACHE = CACHE_PREFIX + 'v2';
 const APP_FILES = [
   './',
   './index.html',
