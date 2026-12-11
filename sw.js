@@ -4,7 +4,7 @@
 // Scope is this folder only, so other apps on the same website are untouched.
 
 const CACHE_PREFIX = 'my-prayers-';
-const CACHE = CACHE_PREFIX + 'v2';
+const CACHE = CACHE_PREFIX + 'v3';
 const APP_FILES = [
   './',
   './index.html',
