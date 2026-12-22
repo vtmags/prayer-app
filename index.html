@@ -777,6 +777,128 @@
   .btn-modal.save:hover { background: var(--sage-dark); }
   .btn-modal.cancel { background: none; border: 1px solid var(--parchment-dark); color: var(--text-muted); }
   .btn-modal.cancel:hover { border-color: var(--sage-light); color: var(--text); }
+  .btn-modal:disabled { opacity: 0.45; cursor: default; }
+
+  /* ── Backup & import ── */
+  .backup-footer {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--parchment);
+  }
+  .btn-backup-link {
+    background: none;
+    border: none;
+    padding: 10px 14px;
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .btn-backup-link:hover { color: var(--sage-dark); }
+
+  .modal.backup-modal {
+    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .backup-modal p {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .backup-modal p + p { margin-top: 8px; }
+  .backup-modal .bk-note { font-size: 0.78rem; color: var(--text-muted); }
+  .backup-modal .bk-step + .bk-step {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--parchment);
+  }
+  .backup-modal .bk-step-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sage-dark);
+    margin-bottom: 6px;
+  }
+  .btn-modal.wide { display: block; width: 100%; margin-top: 12px; padding: 13px 20px; }
+  .btn-modal.danger { background: none; border: 1px solid #d9b2a6; color: #b06050; }
+  .btn-modal.danger:hover { border-color: #b06050; }
+  .bk-counts { margin: 12px 0 4px; display: grid; grid-template-columns: 1fr auto auto; gap: 4px 14px; font-size: 0.82rem; }
+  .bk-counts .h { font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
+  .bk-counts .n { text-align: right; }
+  .bk-preview {
+    margin-top: 12px;
+    max-height: 34vh;
+    overflow-y: auto;
+    background: var(--cream);
+    border: 1px solid var(--parchment);
+    border-radius: 4px;
+    padding: 8px 12px;
+    list-style: none;
+  }
+  .bk-preview li {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    line-height: 1.4;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--parchment);
+    overflow-wrap: anywhere;
+  }
+  .bk-preview li:last-child { border-bottom: none; }
+  .backup-modal .modal-actions { flex-wrap: wrap; }
+  /* ── About ── */
+  .footer-links { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 2px; }
+  .footer-dot { color: var(--parchment-dark); font-size: 0.7rem; }
+  .about-modal .about-lead {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.08rem;
+    line-height: 1.5;
+  }
+  .about-modal .about-section {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--parchment);
+  }
+  .about-modal ol, .about-modal ul {
+    padding-left: 20px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .about-modal li + li { margin-top: 6px; }
+  .about-modal strong { font-weight: 700; }
+  .about-tip {
+    margin-top: 22px;
+    padding: 18px 16px 16px;
+    background: var(--cream);
+    border: 1px solid var(--parchment);
+    border-radius: 8px;
+    text-align: center;
+  }
+  .about-tip .bk-step-title { margin-bottom: 8px; }
+  .btn-tip {
+    display: inline-block;
+    margin: 12px 0 10px;
+    padding: 11px 22px;
+    border: 1px solid var(--gold);
+    border-radius: 5px;
+    background: var(--gold-light);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-weight: 400;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .btn-tip:hover, .btn-tip:focus-visible { background: #e9d98c; }
+  .about-tip .bk-note { margin-top: 0; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -827,8 +949,68 @@
     <div class="tab-panel" id="tab-prayedfor">
       <div id="prayedfor-content"></div>
     </div>
+
+    <footer class="backup-footer">
+      <div class="footer-links">
+        <button class="btn-backup-link" id="open-about">About</button>
+        <span class="footer-dot" aria-hidden="true">✦</span>
+        <button class="btn-backup-link" id="open-backup">Backup &amp; import</button>
+      </div>
+    </footer>
   </div>
 </div>
+
+<!-- ABOUT -->
+<div class="modal-backdrop" id="about-modal">
+  <div class="modal backup-modal about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="modal-title" id="about-title">About Daily Prayer</div>
+    <p class="about-lead">A simple, private prayer list with a short guided time of prayer each day.</p>
+
+    <div class="about-section">
+      <div class="bk-step-title">How it works</div>
+      <ol>
+        <li>Add a prayer request and choose <strong>One Time</strong> or <strong>Ongoing</strong>.</li>
+        <li>Tap <strong>Begin Praying</strong>. It walks you through an opening sentence, a confession, a psalm or canticle, the collect of the day, your own requests, the General Thanksgiving and a closing blessing.</li>
+        <li>Your requests come up one at a time in a new order each time. Tap <strong>Prayed</strong> or <strong>Skip</strong>.</li>
+        <li>One-time requests move to <strong>Prayed For</strong> after you pray for them. Ongoing requests stay on your list until you mark them finished or answered.</li>
+        <li><strong>Prayed For</strong> keeps your answered prayers and the ones you've finished, so you can look back on them.</li>
+      </ol>
+    </div>
+
+    <div class="about-section">
+      <div class="bk-step-title">Your prayers stay on your phone</div>
+      <ul>
+        <li>There are no accounts, no sign-in and no server. Everything you type is saved only in this phone's browser storage. It's never sent anywhere, and no one else can see it, including me.</li>
+        <li>The app counts page visits without cookies, so I can see how many people use it. That count never includes your prayers.</li>
+        <li>Because your list lives only on this phone, deleting the app or clearing your browser data deletes it, and it won't move to a new phone on its own. Use <strong>Backup &amp; import</strong> to save a copy you can load again later.</li>
+        <li>Add Daily Prayer to your home screen and open it from there. On iPhone this keeps Safari from clearing your list after a week or so unused.</li>
+        <li>After your first visit, it works without internet.</li>
+      </ul>
+      <button class="btn-modal cancel wide" id="about-to-backup">Backup &amp; import</button>
+    </div>
+
+    <div class="about-tip">
+      <div class="bk-step-title">Like the app?</div>
+      <p>Daily Prayer is free, with no ads. If it's been a blessing to you, you can buy me a coffee.</p>
+      <a class="btn-tip" href="https://venmo.com/vtmags?txn=pay&amp;amount=5&amp;note=daily%20prayer%20app%20%F0%9F%99%8F" target="_blank" rel="noopener">Send $5 on Venmo</a>
+      <p class="bk-note">Totally optional. It opens Venmo to @vtmags with $5 filled in, and you can change the amount before you send.</p>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-modal save" id="about-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- BACKUP & IMPORT -->
+<div class="modal-backdrop" id="backup-modal">
+  <div class="modal backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+    <div class="modal-title" id="backup-title">Backup &amp; import</div>
+    <div id="backup-body"></div>
+  </div>
+</div>
+<input type="file" id="backup-file" class="visually-hidden" tabindex="-1" aria-hidden="true"
+       accept=".json,.txt,.csv,.md,application/json,text/plain,text/csv,text/markdown">
 
 <!-- EDIT MODAL -->
 <div class="modal-backdrop" id="edit-modal">
@@ -867,7 +1049,8 @@
     previous: 'myPrayers.previous.v1',
     answered: 'myPrayers.answered.v1',
     pending:  'myPrayers.sessionPrayed.v1',  // one-time prayers prayed in an unfinished session
-    nudge:    'myPrayers.installTipHidden.v1'
+    nudge:    'myPrayers.installTipHidden.v1',
+    lastBackup: 'myPrayers.lastBackup.v1'
   };
   const OLD_KEYS = { active: 'pl-active', previous: 'pl-previous', answered: 'pl-answered' };
 
@@ -954,9 +1137,9 @@
   });
 
   // ── Type toggle (add form only) ────────────────────────
-  document.querySelectorAll('.type-toggle:not(#edit-type-toggle) .toggle-opt').forEach(btn => {
+  document.querySelectorAll('.add-form .type-toggle .toggle-opt').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.type-toggle:not(#edit-type-toggle) .toggle-opt').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.add-form .type-toggle .toggle-opt').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       newType = btn.dataset.type;
     });
@@ -1615,6 +1798,404 @@
     document.getElementById('edit-modal').classList.remove('open');
     editingId = null;
   }
+
+  // ── Backup & import ────────────────────────────────────
+  // Everything here happens on this phone. The backup file is made in the
+  // phone's own memory and handed to the phone's Share menu (or Downloads).
+  // Loading reads a file the person picks. Nothing is uploaded anywhere.
+  const backupModal = document.getElementById('backup-modal');
+  const backupBody  = document.getElementById('backup-body');
+  const backupFile  = document.getElementById('backup-file');
+  const MAX_FILE_BYTES = 2 * 1024 * 1024;
+  const MAX_IMPORT = 500;
+  let pendingRestore = null;   // a checked backup, waiting for "Add" or "Replace"
+  let pendingImport  = null;   // request texts from a list, waiting for "Add"
+  let importType = 'onetime';
+
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+  function normText(s) { return String(s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function allIds() { return new Set([...active, ...previous, ...answered].map(p => p.id)); }
+  function newId(taken) { let id = Date.now(); while (taken.has(id)) id++; taken.add(id); return id; }
+  function refreshPrayedFor() {
+    if (document.getElementById('tab-prayedfor').classList.contains('active')) renderPrayedFor();
+  }
+  function longDate(y, m, d) {
+    return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  }
+
+  function lastBackupText() {
+    let d = '';
+    try { d = localStorage.getItem(KEYS.lastBackup) || ''; } catch (e) {}
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return 'No backup saved from this phone yet.';
+    const [y, m, day] = d.split('-').map(Number);
+    return 'Last backup: ' + longDate(y, m, day) + '.';
+  }
+
+  function markBackedUp() {
+    try { localStorage.setItem(KEYS.lastBackup, dayKey()); } catch (e) {}
+  }
+
+  function openBackup() {
+    showBackupHome();
+    backupModal.classList.add('open');
+  }
+  function closeBackup() {
+    backupModal.classList.remove('open');
+    pendingRestore = null; pendingImport = null;
+  }
+  function setBackupBody(html) {
+    backupBody.innerHTML = html;
+    backupModal.querySelector('.modal').scrollTop = 0;
+  }
+
+  function showBackupHome() {
+    pendingRestore = null; pendingImport = null;
+    const total = active.length + previous.length + answered.length;
+    setBackupBody(`
+      <div class="bk-step">
+        <div class="bk-step-title">Save a backup</div>
+        <p>Your prayers are kept only on this phone. A backup file lets you bring them back if you delete the app or get a new phone.</p>
+        <p class="bk-note">When the share menu opens, choose <strong>Save to Files</strong> to keep it on this phone. ${lastBackupText()}</p>
+        <button class="btn-modal save wide" data-bk="save" ${total ? '' : 'disabled'}>Save a backup</button>
+      </div>
+      <div class="bk-step">
+        <div class="bk-step-title">Load from a file</div>
+        <p>Choose a backup you saved, or a plain text file with one prayer request on each line.</p>
+        <p class="bk-note">You'll see what's in the file before anything changes.</p>
+        <button class="btn-modal cancel wide" data-bk="load">Load from a file</button>
+      </div>
+      <div class="modal-actions"><button class="btn-modal cancel" data-bk="close">Close</button></div>`);
+  }
+
+  function showBackupMessage(title, text) {
+    pendingRestore = null; pendingImport = null;
+    setBackupBody(`
+      <div class="bk-step-title">${esc(title)}</div>
+      <p>${esc(text)}</p>
+      <div class="modal-actions"><button class="btn-modal save" data-bk="close">Done</button></div>`);
+  }
+
+  // ── Save ──
+  function saveBackup() {
+    const json = JSON.stringify({
+      app: 'Daily Prayer', kind: 'backup', version: 1,
+      savedAt: new Date().toISOString(),
+      active, previous, answered, pending: sessionPrayed
+    }, null, 2);
+    const name = 'daily-prayer-backup-' + dayKey() + '.json';
+    let file = null;
+    try { file = new File([json], name, { type: 'application/json' }); } catch (e) {}
+
+    // Phones: hand the file to the phone's own Share menu ("Save to Files").
+    let canShareFile = false;
+    try { canShareFile = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+    if (canShareFile) {
+      navigator.share({ files: [file], title: 'Daily Prayer backup' })
+        .then(() => {
+          markBackedUp();
+          showBackupMessage('Backup saved', 'Keep this file somewhere you can find it, like the Files app. To bring your prayers back, open Backup & import and choose Load from a file.');
+        })
+        .catch(err => {
+          if (err && err.name === 'AbortError') return; // closed the share menu
+          downloadBackup(json, name);
+        });
+      return;
+    }
+    downloadBackup(json, name);
+  }
+
+  // Everywhere else: save the file to this device's Downloads.
+  function downloadBackup(json, name) {
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    markBackedUp();
+    showBackupMessage('Backup saved', 'Look for ' + name + ' in your Downloads. To bring your prayers back, open Backup & import and choose Load from a file.');
+  }
+
+  // ── Load ──
+  function chooseFile() {
+    backupFile.value = '';
+    backupFile.click();
+  }
+
+  backupFile.addEventListener('change', () => {
+    const f = backupFile.files && backupFile.files[0];
+    if (f) readChosenFile(f);
+  });
+
+  function readChosenFile(f) {
+    if (f.size > MAX_FILE_BYTES) {
+      return showBackupMessage('That file is too big', 'Choose a backup from this app, or a plain text file with one request on each line.');
+    }
+    const reader = new FileReader();
+    reader.onload = () => handleFileText(String(reader.result || ''), f.name || '');
+    reader.onerror = () => showBackupMessage('That file couldn’t be opened', 'Try choosing it again.');
+    reader.readAsText(f);
+  }
+
+  function handleFileText(text, name) {
+    text = text.replace(/^﻿/, '');
+    const trimmed = text.trim();
+    if (!trimmed) return showBackupMessage('That file is empty', 'There was nothing in it to load.');
+    if (/[\u0000-\u0008\u000E-\u001A]/.test(text.slice(0, 4000))) {
+      return showBackupMessage('That file couldn’t be read', 'It isn’t plain text. Use a backup from this app, or save your list as a plain text file (.txt) with one request on each line.');
+    }
+    if (trimmed[0] === '{' || trimmed[0] === '[') {
+      let data;
+      try { data = JSON.parse(trimmed); } catch (e) { data = undefined; }
+      if (data !== undefined) {
+        if (data && !Array.isArray(data) && data.app === 'Daily Prayer' && Array.isArray(data.active)) {
+          return showRestore(cleanBackup(data));
+        }
+        if (Array.isArray(data) && data.every(x => typeof x === 'string')) return showImport(prepList(data));
+        return showBackupMessage('That isn’t a Daily Prayer backup', 'Choose a backup saved from this app, or a plain text file with one request on each line.');
+      }
+    }
+    showImport(prepList(parseLines(text, /\.csv$/i.test(name))));
+  }
+
+  // ── A list of requests ──
+  function csvFirstCell(line) {
+    line = line.trim();
+    if (line[0] !== '"') { const c = line.indexOf(','); return c < 0 ? line : line.slice(0, c); }
+    let out = '', i = 1;
+    while (i < line.length) {
+      if (line[i] === '"') { if (line[i + 1] === '"') { out += '"'; i += 2; continue; } break; }
+      out += line[i++];
+    }
+    return out;
+  }
+
+  function parseLines(text, isCsv) {
+    let lines = text.split(/\r\n|\r|\n/);
+    if (isCsv) {
+      lines = lines.map(csvFirstCell);
+      if (lines.length && /^\s*(prayer requests?|prayers?|requests?|text|name)\s*$/i.test(lines[0])) lines.shift();
+    }
+    return lines;
+  }
+
+  // Bullets, numbers and checkboxes at the start of a line, like "- ", "• ", "1. ", "[ ] ".
+  const LIST_MARK = /^\s*(?:[-*•◦▪‣·–—>]+|\d{1,3}[.)]|\(\d{1,3}\)|\[[ xX]?\]|[☐☑✓✔])\s*/;
+
+  function prepList(raw) {
+    const have = new Set(active.map(p => normText(p.text)));
+    const seen = new Set();
+    const items = [];
+    let dupes = 0, tooMany = 0;
+    for (const line of raw) {
+      if (typeof line !== 'string') continue;
+      let t = line.replace(LIST_MARK, '').replace(LIST_MARK, '').trim();
+      if (!t) continue;
+      t = t.slice(0, 1000);
+      const k = normText(t);
+      if (have.has(k) || seen.has(k)) { dupes++; continue; }
+      if (items.length >= MAX_IMPORT) { tooMany++; continue; }
+      seen.add(k);
+      items.push(t);
+    }
+    return { items, dupes, tooMany };
+  }
+
+  function showImport(list) {
+    if (!list.items.length) {
+      return list.dupes
+        ? showBackupMessage('Nothing new to add', 'Every request in that file is already on your Active list.')
+        : showBackupMessage('No prayer requests found', 'Put one request on each line of a plain text file, then try again.');
+    }
+    pendingImport = list.items;
+    importType = 'onetime';
+    const n = list.items.length;
+    setBackupBody(`
+      <div class="bk-step-title">Add from a list</div>
+      <p>Add ${plural(n, 'prayer request')} to your Active list?</p>
+      ${list.dupes ? `<p class="bk-note">${plural(list.dupes, 'line')} already on your list or repeated will be skipped.</p>` : ''}
+      ${list.tooMany ? `<p class="bk-note">Only the first ${MAX_IMPORT} will be added. ${plural(list.tooMany, 'more line')} will be left out.</p>` : ''}
+      <ul class="bk-preview">${list.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <div class="modal-type-row">
+        <span class="modal-type-label">Add as:</span>
+        <div class="type-toggle">
+          <button class="toggle-opt active" data-bk="type" data-type="onetime">One Time</button>
+          <button class="toggle-opt" data-bk="type" data-type="ongoing">Ongoing</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal cancel" data-bk="home">Back</button>
+        <button class="btn-modal save" data-bk="import">Add ${n}</button>
+      </div>`);
+  }
+
+  function doImport() {
+    if (!pendingImport) return;
+    const taken = allIds();
+    const n = pendingImport.length;
+    pendingImport.forEach(text => {
+      active.push({ id: newId(taken), text, type: importType, date: today(), prayCount: 0 });
+    });
+    save(); renderActive(); refreshPrayedFor();
+    showBackupMessage('Requests added', plural(n, 'prayer request') + ' added to your Active list.');
+  }
+
+  // ── Restore a backup ──
+  // Files can come from anywhere, so keep only the fields this app uses.
+  function safeDate(v) {
+    return (typeof v === 'string') ? v.replace(/[<>&"'`\\]/g, '').trim().slice(0, 40) : '';
+  }
+  function cleanItem(p) {
+    if (!p || typeof p !== 'object' || typeof p.text !== 'string' || !p.text.trim()) return null;
+    const item = {
+      id: Number.isSafeInteger(p.id) ? p.id : null,
+      text: p.text.trim().slice(0, 4000),
+      type: p.type === 'ongoing' ? 'ongoing' : 'onetime',
+      date: safeDate(p.date) || today(),
+      prayCount: Number.isSafeInteger(p.prayCount) && p.prayCount > 0 ? p.prayCount : 0
+    };
+    if (typeof p.lastPrayedOn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.lastPrayedOn)) item.lastPrayedOn = p.lastPrayedOn;
+    const a = safeDate(p.answeredDate); if (a) item.answeredDate = a;
+    const f = safeDate(p.finishedDate); if (f) item.finishedDate = f;
+    return item;
+  }
+  function cleanList(v) { return Array.isArray(v) ? v.slice(0, 5000).map(cleanItem).filter(Boolean) : []; }
+  function cleanBackup(d) {
+    return {
+      active: cleanList(d.active), previous: cleanList(d.previous), answered: cleanList(d.answered),
+      pending: Array.isArray(d.pending) ? d.pending.filter(Number.isSafeInteger) : [],
+      savedAt: typeof d.savedAt === 'string' ? d.savedAt : ''
+    };
+  }
+
+  function showRestore(b) {
+    const total = b.active.length + b.previous.length + b.answered.length;
+    if (!total) return showBackupMessage('This backup is empty', 'It has no prayers in it, so nothing was changed.');
+    pendingRestore = b;
+    const nowTotal = active.length + previous.length + answered.length;
+    const when = new Date(b.savedAt);
+    const savedLine = isNaN(when) ? '' : `<p>This backup was saved on ${longDate(when.getFullYear(), when.getMonth() + 1, when.getDate())}.</p>`;
+    const counts = `
+      <div class="bk-counts">
+        <span></span><span class="h">Backup</span><span class="h">This phone</span>
+        <span>Active</span><span class="n">${b.active.length}</span><span class="n">${active.length}</span>
+        <span>Answered</span><span class="n">${b.answered.length}</span><span class="n">${answered.length}</span>
+        <span>Finished</span><span class="n">${b.previous.length}</span><span class="n">${previous.length}</span>
+      </div>`;
+    if (!nowTotal) {
+      setBackupBody(`
+        <div class="bk-step-title">Restore a backup</div>
+        ${savedLine}${counts}
+        <p class="bk-note">Your list on this phone is empty, so the backup will simply be loaded.</p>
+        <div class="modal-actions">
+          <button class="btn-modal cancel" data-bk="home">Back</button>
+          <button class="btn-modal save" data-bk="merge">Restore</button>
+        </div>`);
+      return;
+    }
+    setBackupBody(`
+      <div class="bk-step-title">Restore a backup</div>
+      ${savedLine}${counts}
+      <p><strong>Add to my list</strong> keeps everything on this phone and adds anything from the backup that’s missing.</p>
+      <p><strong>Replace my list</strong> erases what’s on this phone and puts the backup in its place.</p>
+      <button class="btn-modal save wide" data-bk="merge">Add to my list</button>
+      <button class="btn-modal danger wide" data-bk="replace">Replace my list</button>
+      <div class="modal-actions"><button class="btn-modal cancel" data-bk="home">Back</button></div>`);
+  }
+
+  function doMerge() {
+    const b = pendingRestore;
+    if (!b) return;
+    const lists = { active, previous, answered };
+    const taken = allIds();
+    let added = 0, skipped = 0;
+    Object.keys(lists).forEach(name => {
+      const have = new Set(lists[name].map(p => normText(p.text)));
+      b[name].forEach(p => {
+        const k = normText(p.text);
+        // Same prayer (same id, even if edited or moved since) or same words: already here.
+        if ((p.id !== null && taken.has(p.id)) || have.has(k)) { skipped++; return; }
+        if (p.id === null) p.id = newId(taken); else taken.add(p.id);
+        have.add(k);
+        lists[name].push(p);
+        added++;
+      });
+    });
+    save(); renderActive(); refreshPrayedFor();
+    showBackupMessage('Backup restored',
+      added
+        ? plural(added, 'prayer') + ' added from the backup.' + (skipped ? ' ' + plural(skipped, 'prayer') + (skipped === 1 ? ' was' : ' were') + ' already on this phone.' : '')
+        : 'Everything in the backup is already on this phone, so nothing changed.');
+  }
+
+  // Ask on the page itself before erasing, so it works the same everywhere.
+  function confirmReplace() {
+    if (!pendingRestore) return;
+    const nowTotal = active.length + previous.length + answered.length;
+    setBackupBody(`
+      <div class="bk-step-title">Replace your list?</div>
+      <p>The ${plural(nowTotal, 'prayer')} on this phone now will be erased, and the backup will take their place. This can’t be undone.</p>
+      <div class="modal-actions">
+        <button class="btn-modal cancel" data-bk="restore-back">Back</button>
+        <button class="btn-modal danger" data-bk="replace-yes">Yes, replace</button>
+      </div>`);
+  }
+
+  function doReplace() {
+    const b = pendingRestore;
+    if (!b) return;
+    const taken = new Set();
+    const fix = list => list.map(p => {
+      if (p.id === null || taken.has(p.id)) p.id = newId(taken); else taken.add(p.id);
+      return p;
+    });
+    active = fix(b.active); previous = fix(b.previous); answered = fix(b.answered);
+    const oneTime = new Set(active.filter(p => p.type === 'onetime').map(p => p.id));
+    sessionPrayed = b.pending.filter(id => oneTime.has(id));
+    commitSession(); // finishes a prayer session the backup was saved in the middle of; saves
+    renderActive(); refreshPrayedFor();
+    showBackupMessage('Backup restored', 'Your list now matches the backup.');
+  }
+
+  // ── Buttons ──
+  document.getElementById('open-backup').addEventListener('click', openBackup);
+
+  // ── About ──
+  const aboutModal = document.getElementById('about-modal');
+  function openAbout() {
+    aboutModal.classList.add('open');
+    aboutModal.querySelector('.modal').scrollTop = 0;
+  }
+  function closeAbout() { aboutModal.classList.remove('open'); }
+  document.getElementById('open-about').addEventListener('click', openAbout);
+  document.getElementById('about-close').addEventListener('click', closeAbout);
+  document.getElementById('about-to-backup').addEventListener('click', () => { closeAbout(); openBackup(); });
+  aboutModal.addEventListener('click', e => { if (e.target === aboutModal) closeAbout(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && aboutModal.classList.contains('open')) closeAbout();
+  });
+  backupModal.addEventListener('click', e => { if (e.target === backupModal) closeBackup(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && backupModal.classList.contains('open')) closeBackup();
+  });
+  backupBody.addEventListener('click', e => {
+    const btn = e.target.closest('[data-bk]');
+    if (!btn || btn.disabled) return;
+    switch (btn.dataset.bk) {
+      case 'save':    saveBackup(); break;
+      case 'load':    chooseFile(); break;
+      case 'close':   closeBackup(); break;
+      case 'home':    showBackupHome(); break;
+      case 'merge':   doMerge(); break;
+      case 'replace': confirmReplace(); break;
+      case 'replace-yes': doReplace(); break;
+      case 'restore-back': if (pendingRestore) showRestore(pendingRestore); break;
+      case 'import':  doImport(); break;
+      case 'type':
+        importType = btn.dataset.type;
+        btn.parentElement.querySelectorAll('.toggle-opt').forEach(o => o.classList.toggle('active', o === btn));
+        break;
+    }
+  });
 
   // ── Add-to-home-screen nudge ───────────────────────────
   // Shown only when the app is open in a browser tab, never once it's on the home screen.
